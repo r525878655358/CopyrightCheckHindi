@@ -1,0 +1,49 @@
+
+name: Build CopyrightCheckHindi APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract ZIP
+        run: |
+          unzip -q CopyrightCheckHindi_v1.31.6_CLAIM_SAFE_REMEDIATION_VALIDATED.zip -d project
+
+      - name: Build APK
+        working-directory: project/cch_claimsafe_work/cch_v114_work
+        run: gradle assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopyrightCheckHindi-APK
+          path: project/cch_claimsafe_work/cch_v114_work/app/build/outputs/apk/debug/*.apk
+          
